@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { supabase } from "../lib/supabase";
 
 const box = "w-full border rounded p-2";
@@ -92,7 +93,7 @@ export default function Feed({ userId }: { userId: string }) {
         const full = Array.isArray(p.post_bodies) ? p.post_bodies[0]?.body : p.post_bodies?.body;
         return (
           <article key={p.id} className="border rounded p-3">
-            <small>{p.profiles?.name}{p.author === userId && " (you)"}, {p.type}, {p.lang}</small>
+            <small><Link href={`/profile/${p.author}`} className="underline">{p.profiles?.name}</Link>{p.author === userId && " (you)"}, {p.type}, {p.lang}</small>
             <p className="whitespace-pre-wrap">{full ?? p.preview}</p>
                 {urls[p.audio_path] && <audio controls src={urls[p.audio_path]} className="w-full my-2" />}
                 {p.author !== userId && <button className={btn} onClick={() => ask(p.id)}>Request to collaborate</button>}
