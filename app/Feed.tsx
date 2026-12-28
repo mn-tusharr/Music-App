@@ -13,6 +13,9 @@ export default function Feed({ userId }: { userId: string }) {
   const [teaser, setTeaser] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [fileKey, setFileKey] = useState(0);
+  const [urls, setUrls] = useState<Record<string, string>>({});
 
   async function load() {
     const { data, error } = await supabase
@@ -20,7 +23,14 @@ export default function Feed({ userId }: { userId: string }) {
       .select("*, profiles!posts_author_fkey(name), post_bodies(body)")
       .order("created_at", { ascending: false });
     if (error) setMsg(error.message);
-    else setPosts(data);
+    else {
+      setPosts(data);
+      const paths = data.map(p => p.audio_path).filter(Boolean);
+      if (paths.length) {
+        const res = await supabase.storage.from("audio").createSignedUrls(paths, 3600);
+        setUrls(Object.fromEntries((res.data ?? []).map(u => [u.path, u.signedUrl])));
+      }
+    }
   }
 
   useEffect(() => { load(); }, []);
@@ -31,9 +41,15 @@ export default function Feed({ userId }: { userId: string }) {
     setBusy(true);
     setMsg("");
     const preview = teaser ? body.split("\n")[0].slice(0, 40) + "…" : body;
+    let audio_path: string | null = null;
+    if (file) {
+      audio_path = `${userId}/${Date.now()}.${file.name.split(".").pop()}`;
+      const up = await supabase.storage.from("audio").upload(audio_path, file);
+      if (up.error) { setBusy(false); return setMsg(up.error.message); }
+    }
     const { data, error } = await supabase
       .from("posts")
-      .insert({ type, lang: lang.trim() || "Any", preview, is_teaser: teaser })
+      .insert({ type, lang: lang.trim() || "Any", preview, is_teaser: teaser, audio_path })
       .select("id")
       .single();
     if (error) setMsg(error.message);
@@ -44,6 +60,8 @@ export default function Feed({ userId }: { userId: string }) {
         setMsg(res.error.message);
       } else {
         setText("");
+        setFile(null);
+        setFileKey(k => k + 1);
         await load();
       }
     }
@@ -61,6 +79,9 @@ export default function Feed({ userId }: { userId: string }) {
       </select>
       <input className={box} placeholder="Language" value={lang} onChange={e => setLang(e.target.value)} />
       <textarea className={box} rows={5} placeholder="Your words, or describe your beat" value={text} onChange={e => setText(e.target.value)} />
+      <label className="block">Tune or beat (optional, max 10 MB)
+      <input key={fileKey} type="file" accept="audio/*" className={box} onChange={e => setFile(e.target.files?.[0] ?? null)} />
+      </label>
       <label className="block">
         <input type="checkbox" checked={teaser} onChange={e => setTeaser(e.target.checked)} /> Show only a teaser
       </label>
@@ -73,7 +94,8 @@ export default function Feed({ userId }: { userId: string }) {
           <article key={p.id} className="border rounded p-3">
             <small>{p.profiles?.name}{p.author === userId && " (you)"}, {p.type}, {p.lang}</small>
             <p className="whitespace-pre-wrap">{full ?? p.preview}</p>
-                        {p.author !== userId && <button className={btn} onClick={() => ask(p.id)}>Request to collaborate</button>}
+                {urls[p.audio_path] && <audio controls src={urls[p.audio_path]} className="w-full my-2" />}
+                {p.author !== userId && <button className={btn} onClick={() => ask(p.id)}>Request to collaborate</button>}
           </article>
         );
       })}
