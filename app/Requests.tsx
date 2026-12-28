@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { supabase } from "../lib/supabase";
 
 const btn = "border rounded p-2 font-semibold";
@@ -53,7 +54,8 @@ export default function Requests({ userId }: { userId: string }) {
           <article key={r.id} className="border rounded p-3">
             <p>{sent ? "You asked to collaborate on" : `${r.profiles?.name} wants to collaborate on`} this {r.posts?.type}: “{r.posts?.preview}”</p>
             <small>Status: {r.status}</small>
-                        {r.status === "accepted" && (
+                {r.status === "accepted" && <Link href={`/chat/${sent ? r.posts?.author : r.from_user}?post=${r.post_id}`} className="underline block">Open chat</Link>}
+                {r.status === "accepted" && (
               <p>Contact: {contacts[sent ? r.posts?.author : r.from_user] ?? "not added yet"}</p>
             )}
             {!sent && r.status === "pending" && (

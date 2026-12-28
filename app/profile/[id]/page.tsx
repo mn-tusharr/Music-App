@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Tabs from "../../Tabs";
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase";
@@ -39,12 +39,15 @@ function ProfileView() {
   }
 
   return (
-    <main className="max-w-md mx-auto p-6 space-y-3">
-      <Link href="/" className="underline">← Home</Link>
+    <main className="max-w-md mx-auto p-6 pb-28 space-y-3">
+      {me && <Tabs userId={me} active={me === id ? "profile" : ""} />}
       {profile && (
         <>
-          <h1 className="text-2xl font-bold">{profile.name}</h1>
-          <p>{profile.role}</p>
+          <header className="flex flex-col items-center gap-2 text-center">
+            <span className="avatar text-2xl" style={{ width: "5rem", height: "5rem" }}>{profile.name?.[0]?.toUpperCase()}</span>
+            <h1 className="text-3xl font-bold">{profile.name}</h1>
+            <span className="chip">{profile.role}</span>
+          </header>
           {me === id ? (
             <>
               <textarea className="w-full border rounded p-2" maxLength={300} placeholder="About you: genres, instruments, languages" value={bio} onChange={e => setBio(e.target.value)} />
@@ -52,7 +55,7 @@ function ProfileView() {
             </>
           ) : <p>{profile.bio}</p>}
           {posts.map(p => (
-            <article key={p.id} className="border rounded p-3">
+              <article key={p.id} data-type={p.type}>
               <small>{p.type}, {p.lang}</small>
               <p className="whitespace-pre-wrap">{p.preview}</p>
               {urls[p.audio_path] && <audio controls src={urls[p.audio_path]} className="w-full my-2" />}

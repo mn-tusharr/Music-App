@@ -1,26 +1,22 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
+:root { --bg:#f1f3fb; --card:#fff; --ink:#1c1b3a; --words:#b8246b; --music:#0b7285; --line:#d5d8ea; }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  :root { --bg:#16152b; --card:#211f3d; --ink:#eeedfa; --words:#f27ab0; --music:#5cc8d9; --line:#38365c; }
 }
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+body { background:var(--bg); color:var(--ink); font-family:var(--body), system-ui, sans-serif; }
+h1, h2 { font-family:var(--head), system-ui, sans-serif; }
+input, select, textarea { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.7rem .9rem; }
+button { background:var(--ink); color:var(--bg); border:0; border-radius:999px; padding:.55rem 1.1rem; cursor:pointer; }
+button:disabled { opacity:.5; }
+article { background:var(--card); border:0; border-left:6px solid var(--words); border-radius:6px 16px 16px 6px; padding:1rem; }
+article[data-type="Beat"] { border-left:6px solid var(--music); }
+.tabs { position:fixed; inset:auto 0 0; display:flex; justify-content:space-around; background:var(--card); border-top:1px solid var(--line); padding:.6rem .5rem calc(.6rem + env(safe-area-inset-bottom)); }
+.tabs button, .tabs a { background:none; color:var(--ink); padding:.4rem .9rem; border-radius:999px; font-weight:600; }
+.tabs .on { background:var(--words); color:var(--bg); }
+.avatar { display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%; background:var(--words); color:var(--bg); font-weight:700; }
+.chip { font-size:.8rem; font-weight:600; padding:.15rem .7rem; border-radius:999px; border:1px solid var(--words); color:var(--words); }
+article[data-type="Beat"] .avatar { background:var(--music); }
+article[data-type="Beat"] .chip { border-color:var(--music); color:var(--music); }
+.bubble { width:fit-content; max-width:80%; background:var(--card); padding:.6rem .9rem; border-radius:18px 18px 18px 4px; overflow-wrap:anywhere; }
+.bubble.mine { margin-left:auto; background:var(--words); color:var(--bg); border-radius:18px 18px 4px 18px; }

@@ -1,5 +1,7 @@
 "use client";
 import Feed from "./Feed";
+import Tabs from "./Tabs";
+import Link from "next/link";
 import Requests from "./Requests";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
@@ -16,6 +18,7 @@ export default function Home() {
   const [name, setName] = useState("");
   const [role, setRole] = useState("I write lyrics or shayari");
   const [msg, setMsg] = useState("");
+  const [tab, setTab] = useState("feed");
 
   async function load() {
     const { data } = await supabase.auth.getSession();
@@ -30,6 +33,10 @@ export default function Home() {
   }
 
   useEffect(() => { load(); }, []);
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t) setTab(t);
+  }, []);
 
   async function auth(mode: "up" | "in") {
     setMsg("");
@@ -48,10 +55,10 @@ export default function Home() {
     else { setMsg(""); load(); }
   }
 
-  if (loading) return <main className="p-6">Loading…</main>;
+  if (loading) return <main className="max-w-md mx-auto p-6 pb-28 space-y-3">Loading…</main>;
 
   return (
-    <main className="max-w-md mx-auto p-6 space-y-3">
+    <main className="max-w-md mx-auto p-6 pb-28 space-y-3">
       <h1 className="text-2xl font-bold">Half Song</h1>
 
       {!userId ? (
@@ -74,10 +81,10 @@ export default function Home() {
         </>
       ) : (
         <>
-          <p>Welcome, {profile.name} ({profile.role})</p>
-          <button className={btn} onClick={async () => { await supabase.auth.signOut(); load(); }}>Log out</button>
-          <Feed userId={userId} />
-          <Requests userId={userId} />
+          <p>Welcome, {profile.name}</p>
+          {tab === "requests" ? <Requests userId={userId} /> : <Feed userId={userId} view={tab} />}
+          {tab === "requests" && <button onClick={async () => { await supabase.auth.signOut(); load(); }}>Log out</button>}
+          <Tabs userId={userId} active={tab} onPick={setTab} />
         </>
       )}
 
