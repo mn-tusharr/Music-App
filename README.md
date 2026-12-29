@@ -20,6 +20,10 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Supabase database updates
+
+Apply the SQL files in `supabase/migrations` to the linked Supabase project in filename order. Chat tools require `202612280010_chat_tools.sql` after migrations `001` through `009`. Protected creator teasers require `202612280011_protected_teasers.sql` after migration `010`. Instant voice-note waveforms require `202612280012_voice_note_waveforms.sql` after migration `011`. Run the new SQL in the Supabase SQL Editor and reload the app after it completes.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
